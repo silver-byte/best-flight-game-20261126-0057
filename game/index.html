@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13292c">
+  <title>Skyward Canyon — Ring Flight</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="flight-deck" aria-label="Skyward Canyon flight deck" tabindex="0"></canvas>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript>Enable JavaScript to fly Skyward Canyon.</noscript>
+  <!-- Deferred classic scripts also work when index.html is opened from disk. -->
+  <script defer src="src/config.js"></script>
+  <script defer src="src/input.js"></script>
+  <script defer src="src/terrain.js"></script>
+  <script defer src="src/flight.js"></script>
+  <script defer src="src/render.js"></script>
+  <script defer src="src/cockpit.js"></script>
+  <script defer src="src/hud.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/shots.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>

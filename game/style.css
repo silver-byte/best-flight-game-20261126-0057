@@ -1,0 +1,6 @@
+:root { color-scheme: dark; background: #13292c; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; font-family: system-ui, sans-serif; }
+#flight-deck { display: block; width: 100vw; height: 100vh; outline: none; touch-action: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+noscript { position: fixed; inset: 1rem auto auto 1rem; color: #ffefd1; }
