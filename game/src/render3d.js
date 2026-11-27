@@ -35,7 +35,7 @@
     } };
   }
 
-  function makeShadow(world) {
+  function makeShadow(world, sun) {
     const geometry = new T.PlaneGeometry(2, 2, 8, 8);
     geometry.rotateX(-Math.PI / 2);
     const positions = geometry.getAttribute('position');
@@ -53,19 +53,19 @@
     mesh.frustumCulled = false;
     return { mesh, update(p) {
       const height = Math.max(0, p.y - world.height(p.x, p.z));
-      const x = p.x + 3 + height * .24, z = p.z + 8 - height * .08;
-      const rx = 6.2 + height * .055, rz = 4 + height * .044;
+      const x = p.x - height * sun.x / sun.y, z = p.z + height * sun.z / sun.y;
+      const rx = 7 + height * .035, rz = 5.2 + height * .051;
       for (let i = 0; i < positions.count; i++) {
         const sx = x + base[i * 3] * rx, sz = z - base[i * 3 + 2] * rz;
-        positions.setXYZ(i, sx, Math.max(1.53, world.height(sx, sz)) + .75, -sz);
+        positions.setXYZ(i, sx, Math.max(1.64, world.height(sx, sz)) + .64, -sz);
       }
       positions.needsUpdate = true;
-      material.uniforms.strength.value = clamp(.65 - height * .0038, .20, .65);
+      material.uniforms.strength.value = clamp(.77 - height * .0039, .28, .77);
       mesh.visible = p.view !== 'cockpit';
     } };
   }
 
-  function create(world) {
+  function create(world, atDusk) {
     const canvas = document.createElement('canvas');
     canvas.className = 'flight-world-3d';
     canvas.setAttribute('aria-hidden', 'true');
@@ -77,14 +77,10 @@
     renderer.outputEncoding = T.sRGBEncoding;
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(44, 1, .27, 3600);
-    const scenery = Sky.scenery3d.create(scene, world);
-    const plane = Sky.aircraft3d.create(), shadow = makeShadow(world);
+    const scenery = Sky.scenery3d.create(scene, world, atDusk);
+    const plane = Sky.aircraft3d.create(), shadow = makeShadow(world, scenery.sun);
     const gates = world.rings.map(r => makeGate(r)), finish = makeGate(world.finish, true);
-    const { color } = Sky.scenery3d;
-    const sun = new T.DirectionalLight(color('#fff2df'), 1.26);
-    sun.position.set(-540, 740, -355);
-    const fill = new T.HemisphereLight(color('#d6ebf3'), color('#ba7759'), .96);
-    scene.add(plane.rig, shadow.mesh, sun, fill, ...gates.map(gate => gate.group), finish.group);
+    scene.add(plane.rig, shadow.mesh, ...gates.map(gate => gate.group), finish.group);
 
     let w, h, focal;
     const point = new T.Vector3();
@@ -101,14 +97,15 @@
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(h / (2 * focal)));
-    }, paintWorld(p) {
+    }, paintWorld(p, mode) {
       const cockpit = p.view === 'cockpit';
-      const back = cockpit ? 0 : 24;
-      const up = cockpit ? 1.3 : 6.2;
-      const side = cockpit ? 0 : -2.1;
+      const postcard = !cockpit && (mode === 'title' || mode === 'complete');
+      const back = cockpit ? 0 : postcard ? 22 : 18.6;
+      const up = cockpit ? 1.3 : postcard ? 5.3 : 4.4;
+      const side = cockpit ? 0 : postcard ? -6.4 : -2.3;
       const sin = Math.sin(p.heading), cos = Math.cos(p.heading);
       camera.position.set(p.x - sin * back + cos * side, p.y + up, -p.z + cos * back + sin * side);
-      camera.rotation.set(cockpit ? p.pitch * .83 : -.065 + p.pitch * .3, -p.heading - (cockpit ? 0 : .059), p.bank * (cockpit ? .72 : .23), 'YXZ');
+      camera.rotation.set(cockpit ? p.pitch * .83 : -.052 + p.pitch * .3, -p.heading - (cockpit ? 0 : .035), p.bank * (cockpit ? .72 : .23), 'YXZ');
       camera.updateProjectionMatrix();
       // Match the original vertical framing, with the plane just below the center of the HUD.
       camera.projectionMatrix.elements[9] = 2 * (cockpit ? .39 : .434) - 1;

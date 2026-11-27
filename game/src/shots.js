@@ -1,7 +1,8 @@
 (() => {
   const { clamp, wrap, physics: P, course } = Sky;
-  const shots3d = new Set(['chase3d', 'skim3d']);
-  const validShots = new Set(['takeoff', 'chase', 'cockpit', 'finish', ...shots3d]);
+  const legacy = new Set(['takeoff', 'chase', 'cockpit', 'finish']);
+  const scenes3d = new Map([['chase', 'chase'], ['chase3d', 'chase'], ['canyon', 'canyon'],
+    ['skim3d', 'canyon'], ['cockpit', 'cockpit'], ['finish', 'finish']]);
 
   // Follow short look-ahead waypoints with the same throttle, stick and bank as a player.
   function demoControls(p, world) {
@@ -25,27 +26,38 @@
     };
   }
 
-  function stageFlight(name, world) {
+  function stageFlight(name, world, scene3d) {
     const p = Sky.flight.freshFlight();
-    if (!validShots.has(name)) return p;
     for (let i = 0; i < 130 / P.step && p.status === 'flying'; i++) {
-      Sky.flight.stepFlight(p, demoControls(p, world), world);
+      const controls = demoControls(p, world);
+      if (scene3d === 'finish' && p.ring === world.rings.length && p.z >= course.recovery.start - 200) {
+        // Use the regular landing rules, but aim to flare onto the strip before the fly-through gate.
+        const descent = clamp((course.recovery.level - 3 - p.y) * .33 - p.vSpeed * .28, -10, 8);
+        const trim = clamp((p.speed - P.trim) * .059, -2.9, 2) - Math.abs(p.bank) * 2.3;
+        controls.pitch = clamp((descent - trim) / p.speed / .37, -.92, .92);
+      }
+      Sky.flight.stepFlight(p, controls, world);
       if (name === 'takeoff' && p.speed >= 33) break;
-      if (name === 'chase' && p.ring === 2 && p.z >= 916) break;
-      if (name === 'cockpit' && p.ring === 3 && p.z >= 1237) break;
-      if (name === 'chase3d' && p.ring === 2 && p.z >= 954) break;
-      if (name === 'skim3d' && p.ring === 4 && p.z >= 1503) {
-        // A lower, wider line than the demo pilot flies: pose a still just inside the east wall.
-        p.x = world.section(p.z).right - 16;
-        p.y = world.height(p.x, p.z) + 14;
-        p.heading = Math.atan2(world.section(p.z + 25).right - world.section(p.z - 25).right, 50) - .06;
-        p.bank = -.57; p.pitch = .018;
+      if (scene3d === 'chase' && p.ring === 2 && p.z >= 985) break;
+      if (scene3d === 'cockpit' && p.ring === 3 && p.z >= 1274) break;
+      if (!scene3d && name === 'chase' && p.ring === 2 && p.z >= 916) break;
+      if (!scene3d && name === 'cockpit' && p.ring === 3 && p.z >= 1237) break;
+      if (scene3d === 'canyon' && p.ring === 4 && p.z >= 1503) {
+        // Widen and lower this frozen pose so the pilot skims the east wall at dusk.
+        p.x = world.section(p.z).right - 15;
+        p.y = world.height(p.x, p.z) + 10;
+        p.heading = Math.atan2(world.section(p.z + 25).right - world.section(p.z - 25).right, 50) - .025;
+        p.bank = -.55; p.pitch = .015;
         break;
       }
-      // The finish shot uses the terminal state from stepFlight, including recovery points and grade.
     }
     if (name === 'cockpit') p.view = 'cockpit';
     return p;
   }
-  Sky.shots = { stageFlight, demoControls, validShots, shots3d };
+  function getStage(name, use3d) {
+    const scene3d = use3d && scenes3d.get(name);
+    if (!scene3d && !legacy.has(name)) return null;
+    return world => stageFlight(name, world, scene3d);
+  }
+  Sky.shots = { getStage, demoControls, isDuskShot: name => scenes3d.get(name) === 'canyon' };
 })();

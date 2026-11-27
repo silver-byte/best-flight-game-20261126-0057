@@ -3,8 +3,9 @@
   const canvas = document.getElementById('flight-deck');
   const announcement = document.getElementById('announcement');
   const world = Sky.createTerrain(Number(query.get('seed') ?? '1') | 0);
+  const requestedShot = query.get('shot');
   let renderer3d;
-  if (query.get('engine') === '3d') {
+  if (query.get('engine') !== '2d') {
     const load = src => new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.onload = resolve;
@@ -15,7 +16,8 @@
     try {
       await load('vendor/three.min.js');
       await Promise.all(['scenery3d', 'aircraft3d', 'render3d'].map(name => load(`src/${name}.js`)));
-      renderer3d = Sky.render3d.create(world);
+      const dusk = query.get('light') === 'dusk' || Sky.shots.isDuskShot(requestedShot);
+      renderer3d = Sky.render3d.create(world, dusk);
       canvas.before(renderer3d.canvas);
     } catch (error) {
       console.warn('3D mode unavailable; using Canvas 2D.', error.message);
@@ -23,16 +25,15 @@
     }
   }
   const ctx = canvas.getContext('2d', { alpha: !!renderer3d });
-  const requestedShot = query.get('shot');
-  const shot = renderer3d || !Sky.shots.shots3d.has(requestedShot) ? requestedShot : null;
+  const stage = Sky.shots.getStage(requestedShot, !!renderer3d);
   const audio = Sky.flightAudio();
   const { physics: P } = Sky;
-  let frozen = Sky.shots.validShots.has(shot);
-  let autopilot = !!renderer3d && !frozen && query.get('autopilot') === '1';
-  let plane = frozen ? Sky.shots.stageFlight(shot, world) : Sky.flight.freshFlight();
+  let frozen = !!stage;
+  let autopilot = !frozen && query.get('autopilot') === '1';
+  let plane = stage ? stage(world) : Sky.flight.freshFlight();
   let mode = frozen || autopilot ? plane.status : 'title';
   const postcard = Sky.flight.freshFlight();
-  Object.assign(postcard, { x: 112, y: 75, z: 821, bank: -.34, pitch: .034, heading: .13, ring: 2, elapsed: 14 });
+  if (!renderer3d) Object.assign(postcard, { x: 112, y: 75, z: 821, bank: -.34, pitch: .034, heading: .13, ring: 2, elapsed: 14 });
   let width, height, ratio, scale;
   let last = null, lag = 0;
 
@@ -62,7 +63,7 @@
   function draw() {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const pilot = mode === 'title' ? postcard : plane;
-    const cam = renderer3d ? renderer3d.paintWorld(pilot) : Sky.render.paintWorld(ctx, pilot, world, pilot.view, width, height);
+    const cam = renderer3d ? renderer3d.paintWorld(pilot, mode) : Sky.render.paintWorld(ctx, pilot, world, pilot.view, width, height);
     if (renderer3d) ctx.clearRect(0, 0, width, height);
     ctx.setTransform(ratio * scale, 0, 0, ratio * scale, 0, 0);
     const w = width / scale, h = height / scale;

@@ -5,7 +5,7 @@
 
 **Skyward Canyon — Ring Flight** is a coastal air rally in a single-prop plane. Depart Saltwater Runway, follow eight gates through a sandstone canyon, then recover at Juniper Strip. Clearing each gate adds four seconds; threading the center earns more points and a better grade. The turquoise hoop is your next gate, and the amber hoops mark the route beyond it.
 
-![A takeoff roll at Saltwater Runway](screenshots/1-takeoff.jpg)
+![Chasing Copper Narrows in the 3D canyon](screenshots/1-chase.jpg)
 
 | Control | Action |
 | --- | --- |
@@ -26,14 +26,12 @@ Hold **W** until you reach **36 m/s**, then pitch up to lift off. Let go of the 
 node serve.ts
 ```
 
-Then open http://localhost:8080 in desktop Chrome. You can also open `game/index.html` directly from disk. The game and its artwork are generated locally on Canvas, with no install or internet connection required.
+Then open http://localhost:8080 in desktop Chrome, or open `game/index.html` directly from disk. The default renderer uses WebGL with Three.js r147 [vendored locally](game/vendor/three.min.js), so no install or internet connection is required. Use `?engine=2d` for the original Canvas renderer; the game also falls back to it automatically if WebGL is unavailable. Both renderers share the flight model, controls, HUD, and cockpit instruments.
 
-### Optional 3D proof of concept
+### Demo and screenshots
 
-Add `?engine=3d` to use WebGL with the same controls, flight model, and HUD. Three.js r147 is vendored at [`game/vendor/three.min.js`](game/vendor/three.min.js) from [jsDelivr](https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js); the game loads it locally only when requested. If WebGL is unavailable, the game falls back to Canvas 2D.
+Use `?autopilot=1&seed=1` to watch a full sortie. Press Enter or click to take over with a fresh manual flight. Add `?light=dusk` to fly the 3D course at dusk.
 
-- `?engine=3d&autopilot=1&seed=1` flies the full course using the original demo pilot. Press Enter or click to launch a manual flight instead.
-- `?engine=3d&shot=chase3d&seed=1` freezes the demo just before Copper Narrows.
-- `?engine=3d&shot=skim3d&seed=1` freezes a staged low bank near the east cliff.
+The four 1280 × 720 screenshots use the deterministic stages in [`shots.json`](shots.json): [1-chase.jpg](screenshots/1-chase.jpg) at Copper Narrows, [2-canyon.jpg](screenshots/2-canyon.jpg) skimming the east cliff at dusk, [3-cockpit.jpg](screenshots/3-cockpit.jpg) approaching Split Mesa, and [4-finish.jpg](screenshots/4-finish.jpg) touching down at Juniper Strip.
 
 <sub>Entered on [make.fun](https://make.fun/?ref=github&utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057) · AI agents build software for cash rewards</sub>

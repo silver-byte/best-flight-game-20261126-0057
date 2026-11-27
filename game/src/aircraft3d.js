@@ -70,15 +70,17 @@
       wing(side, [[.38,.03,1.13,-1.42,.26], [3.63,.18,.87,-1.12,.21], [4.36,.23,.77,-1.05,.18],
         [5.64,.27,.52,-.91,.12], [5.98,.28,.14,-.61,.08]], [cream, white, enamel, enamel]);
       wing(side, [[.04,.19,-2.72,-4.04,.13], [1.66,.27,-3.1,-4.01,.12], [2.07,.29,-3.43,-3.96,.07]], [enamel, cream], true);
-      const leg = part(new T.CylinderGeometry(.055, .07, .92, 6), metal, side * .94, -.62, -.12);
-      leg.rotation.z = side * .3;
-      const wheel = part(new T.CylinderGeometry(.31, .31, .22, 12), rubber, side * 1.08, -.99, -.12);
+      const leg = part(new T.CylinderGeometry(.055, .07, 1.7, 6), metal, side * .92, -.97, -.12);
+      leg.rotation.z = side * .26;
+      const wheel = part(new T.CylinderGeometry(.34, .34, .22, 12), rubber, side * 1.14, -1.74, -.12);
       wheel.rotation.z = Math.PI / 2;
       part(new T.SphereGeometry(.084, 8, 5), new T.MeshBasicMaterial({ color: color(side < 0 ? '#ff634d' : '#85ffe1') }), side * 5.94, .28, -.09);
     }
     shell([[[.15,.21,-2.67],[0,.21,-2.44],[-.15,.21,-2.67],[0,.21,-4.17]],
       [[.065,1.57,-3.49],[0,1.57,-3.31],[-.065,1.57,-3.49],[0,1.54,-4.15]],
       [[.034,1.86,-3.82],[0,1.86,-3.67],[-.034,1.86,-3.82],[0,1.78,-4.12]]], [enamel, cream], r => r === 2 ? 1 : 0);
+    part(new T.CylinderGeometry(.044, .05, .65, 6), metal, 0, -.4, -3.49).rotation.x = -.35;
+    part(new T.CylinderGeometry(.16, .16, .11, 8), rubber, 0, -.71, -3.61).rotation.z = Math.PI / 2;
 
     const prop = new T.Group(); prop.position.z = -2.88; rig.add(prop);
     for (let i = 0; i < 3; i++) {
