@@ -86,7 +86,7 @@
       ctx.fillStyle = '#e6f7d615'; ctx.fill();
     }
     const panel = ctx.createLinearGradient(0, top, 0, h);
-    panel.addColorStop(0, '#343d3b'); panel.addColorStop(.17, '#202b2b'); panel.addColorStop(1, '#0b171b');
+    panel.addColorStop(0, '#53605a'); panel.addColorStop(.21, '#273534'); panel.addColorStop(1, '#101b21');
     ctx.beginPath(); ctx.moveTo(0, top + 34);
     ctx.quadraticCurveTo(w * .12, top + 12, w * .244, top + 10);
     ctx.lineTo(w * .319, top + 9); ctx.quadraticCurveTo(w * .351, top - 8, w * .381, top - 8);
@@ -95,6 +95,18 @@
     ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
     ctx.fillStyle = panel; ctx.fill(); ctx.strokeStyle = '#0d1619'; ctx.lineWidth = 9; ctx.stroke();
     ctx.strokeStyle = '#98816a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.save(); ctx.clip();
+    const reflection = ctx.createLinearGradient(0, top + 16, 0, top + 53);
+    reflection.addColorStop(0, '#f6c08329'); reflection.addColorStop(1, '#eab77400');
+    ctx.fillStyle = reflection; ctx.fillRect(0, top + 16, w, 37);
+    for (const sign of [-1, 1]) {
+      const edge = mx + sign * w * .493;
+      for (let i = 0; i < 7; i++) {
+        const x = edge - sign * i * 8;
+        line(ctx, [x, top + 47], [x - sign * 9, top + 64], '#bdc4a526', 1.4);
+      }
+    }
+    ctx.restore();
     compass(ctx, mx, top - 12, p);
     const r = Math.min(40, h * .083), spread = Math.min(114, w * .102);
     dial(ctx, mx - spread, y, r, 'AIR SPEED', p.speed, 80, Math.round);

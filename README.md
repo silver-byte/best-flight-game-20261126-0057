@@ -5,7 +5,9 @@
 
 **Skyward Canyon — Ring Flight** is a coastal air rally in a single-prop plane. Depart Saltwater Runway, follow eight gates through a sandstone canyon, then recover at Juniper Strip. Clearing each gate adds four seconds; threading the center earns more points and a better grade. The turquoise hoop is your next gate, and the amber hoops mark the route beyond it.
 
-![A takeoff roll at Saltwater Runway](screenshots/1-takeoff.jpg)
+![Chase view approaching Copper Narrows](screenshots/1-chase.jpg)
+
+Widescreen flight gallery (1280×720): [Chase](screenshots/1-chase.jpg) · [Dusk canyon pass](screenshots/2-canyon.jpg) · [Cockpit](screenshots/3-cockpit.jpg) · [Juniper flight record](screenshots/4-finish.jpg).
 
 | Control | Action |
 | --- | --- |

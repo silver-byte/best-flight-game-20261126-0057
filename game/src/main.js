@@ -33,14 +33,16 @@
   function resize() {
     width = canvas.clientWidth; height = canvas.clientHeight;
     ratio = Math.min(devicePixelRatio || 1, 2);
-    scale = Math.min(1.65, width / 940, height / 480);
+    scale = Math.min(1.65, width / 990, height / 508);
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     draw();
   }
   function draw() {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const pilot = mode === 'title' ? postcard : plane;
-    const cam = Sky.render.paintWorld(ctx, pilot, world, pilot.view, width, height);
+    const still = frozen ? shot : undefined;
+    const timeOfDay = still === 'canyon' || query.get('light') === 'dusk' ? 'dusk' : 'day';
+    const cam = Sky.render.paintWorld(ctx, pilot, world, pilot.view, width, height, still, timeOfDay);
     ctx.setTransform(ratio * scale, 0, 0, ratio * scale, 0, 0);
     const w = width / scale, h = height / scale;
     if (pilot.view === 'cockpit') Sky.cockpit.paintCockpit(ctx, pilot, w, h);
@@ -52,6 +54,7 @@
     canvas.dataset.mode = mode;
     canvas.dataset.view = pilot.view;
     canvas.dataset.rings = plane.ring;
+    canvas.dataset.light = timeOfDay;
   }
   function frame(now) {
     if (!frozen && mode === 'flying') {

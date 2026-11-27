@@ -100,10 +100,15 @@
         ctx.fillRect(38 + i * 12, base + 26, 8, 7);
       }
     }
-    const modeWidth = cockpit ? 157 : 183;
-    panel(ctx, w - modeWidth - 24, base, modeWidth, 46);
-    text(ctx, `${p.view.toUpperCase()} CAMERA`, w - modeWidth - 10, base + 17, 12, palette.ice);
-    text(ctx, `C  SWITCH  /  M  ${muted ? 'MUTED' : 'LIVE'}`, w - modeWidth - 10, base + 33, 10, '#c2d7c4');
+    if (cockpit) {
+      const mode = `C VIEW / M ${muted ? 'MUTED' : 'LIVE'}`;
+      panel(ctx, w - 146, h - 36, 126, 21);
+      text(ctx, mode, w - 83, h - 22, 10, palette.ice, undefined, 'center');
+    } else {
+      panel(ctx, w - 207, base, 183, 46);
+      text(ctx, 'CHASE CAMERA', w - 193, base + 17, 12, palette.ice);
+      text(ctx, `C  SWITCH  /  M  ${muted ? 'MUTED' : 'LIVE'}`, w - 193, base + 33, 10, '#c2d7c4');
+    }
     let callout = '';
     if (p.grounded) callout = p.speed >= P.rotation ? 'ROTATE  /  ↑ LIFT OFF' : 'RUNWAY 09  /  ROTATE AT 36';
     else if (run) callout = 'RECOVERY  /  30–49 M/S  ·  BELOW 24 M  ·  WINGS LEVEL';
