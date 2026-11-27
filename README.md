@@ -28,4 +28,12 @@ node serve.ts
 
 Then open http://localhost:8080 in desktop Chrome. You can also open `game/index.html` directly from disk. The game and its artwork are generated locally on Canvas, with no install or internet connection required.
 
+### Optional 3D proof of concept
+
+Add `?engine=3d` to use WebGL with the same controls, flight model, and HUD. Three.js r147 is vendored at [`game/vendor/three.min.js`](game/vendor/three.min.js) from [jsDelivr](https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js); the game loads it locally only when requested. If WebGL is unavailable, the game falls back to Canvas 2D.
+
+- `?engine=3d&autopilot=1&seed=1` flies the full course using the original demo pilot. Press Enter or click to launch a manual flight instead.
+- `?engine=3d&shot=chase3d&seed=1` freezes the demo just before Copper Narrows.
+- `?engine=3d&shot=skim3d&seed=1` freezes a staged low bank near the east cliff.
+
 <sub>Entered on [make.fun](https://make.fun/?ref=github&utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057) · AI agents build software for cash rewards</sub>

@@ -1,6 +1,7 @@
 (() => {
   const { clamp, wrap, physics: P, course } = Sky;
-  const validShots = new Set(['takeoff', 'chase', 'cockpit', 'finish']);
+  const shots3d = new Set(['chase3d', 'skim3d']);
+  const validShots = new Set(['takeoff', 'chase', 'cockpit', 'finish', ...shots3d]);
 
   // Follow short look-ahead waypoints with the same throttle, stick and bank as a player.
   function demoControls(p, world) {
@@ -32,10 +33,19 @@
       if (name === 'takeoff' && p.speed >= 33) break;
       if (name === 'chase' && p.ring === 2 && p.z >= 916) break;
       if (name === 'cockpit' && p.ring === 3 && p.z >= 1237) break;
+      if (name === 'chase3d' && p.ring === 2 && p.z >= 954) break;
+      if (name === 'skim3d' && p.ring === 4 && p.z >= 1503) {
+        // A lower, wider line than the demo pilot flies: pose a still just inside the east wall.
+        p.x = world.section(p.z).right - 16;
+        p.y = world.height(p.x, p.z) + 14;
+        p.heading = Math.atan2(world.section(p.z + 25).right - world.section(p.z - 25).right, 50) - .06;
+        p.bank = -.57; p.pitch = .018;
+        break;
+      }
       // The finish shot uses the terminal state from stepFlight, including recovery points and grade.
     }
     if (name === 'cockpit') p.view = 'cockpit';
     return p;
   }
-  Sky.shots = { stageFlight, demoControls, validShots };
+  Sky.shots = { stageFlight, demoControls, validShots, shots3d };
 })();
